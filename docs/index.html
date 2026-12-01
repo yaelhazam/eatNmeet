@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>eatNmeet · Live demo</title>
+<meta name="description" content="Interactive demo of eatNmeet, a social dining app: host or join shared meals.">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2B2340; --ink-soft:#6B6480; --white:#fff; --card:rgba(255,255,255,.93); --line:#EADFF0;
+  --orange:#F9C194; --pink:#F598B6; --light-pink:#FFD5EA; --teal:#8EDAD9; --teal-dark:#1DC8C0;
+  --peri:#C5CEF1; --yellow:#F7ECD1; --accent:#F84D89; --danger:#E5484D; --success:#2FB47C;
+  --r-sm:12px; --r-md:18px; --r-lg:26px; --shadow:0 6px 18px rgba(91,63,140,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#F4EEF8;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+
+/* ---------- page layout: phone + side panel ---------- */
+.page{min-height:100%;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 16px}
+.side{max-width:360px}
+.side h1{font-size:34px;font-weight:900;line-height:1.1;margin-bottom:10px}
+.side h1 span{background:linear-gradient(90deg,var(--accent),var(--teal-dark));-webkit-background-clip:text;background-clip:text;color:transparent}
+.side p{color:var(--ink-soft);line-height:1.55;margin-bottom:14px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tags span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.side-links{display:flex;gap:10px;flex-wrap:wrap}
+.side-links a,.side-links button{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;text-decoration:none}
+.side-links a{background:var(--ink);color:#fff}
+.side-links button{background:#fff;border:1px solid var(--line)}
+
+.phone{width:390px;height:800px;border-radius:48px;background:#1d1726;padding:12px;box-shadow:0 30px 60px rgba(43,35,64,.25);flex-shrink:0}
+.screen{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:url(background.jpg) center/cover;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#1d1726;border-radius:20px;z-index:20}
+
+/* ---------- API log panel ---------- */
+.log{width:330px;align-self:stretch;max-height:800px;display:flex;flex-direction:column;background:#1d1726;color:#e9e4f3;border-radius:24px;padding:18px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.log h2{font-family:Nunito,sans-serif;font-size:15px;font-weight:900;margin-bottom:4px;color:#fff}
+.log .hint{font-family:Nunito,sans-serif;color:#a69fbb;font-size:12.5px;margin-bottom:12px;line-height:1.45}
+.log-list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.log-item{background:#2a2236;border-radius:12px;padding:9px 10px;line-height:1.45;word-break:break-all}
+.log-item .m{font-weight:700;margin-inline-end:6px}
+.m.GET{color:#8EDAD9}.m.POST{color:#F9C194}.m.PUT{color:#F598B6}
+.st{display:inline-block;border-radius:6px;padding:0 6px;margin-top:4px;font-weight:700}
+.st.ok{background:#1f4a3a;color:#7ee2b5}.st.err{background:#4d2230;color:#ff9fb5}
+.log-item .body{color:#a69fbb;margin-top:3px}
+.log-empty{color:#6d6680;font-family:Nunito,sans-serif}
+
+/* ---------- inside the app ---------- */
+.view{flex:1;overflow-y:auto;padding:56px 18px 110px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.title{font-size:28px;font-weight:900;line-height:1.15;margin-bottom:4px}
+.sub{color:var(--ink-soft);font-weight:600;margin-bottom:16px}
+.card{background:var(--card);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.btn{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:15px;border-radius:999px;font-weight:900;font-size:16px;background:var(--accent);color:#fff;box-shadow:0 8px 18px rgba(248,77,137,.3);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.secondary{background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+.btn.danger{background:#fff;color:var(--danger);box-shadow:none;border:1.5px solid #f3c6c8}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn + .btn{margin-top:10px}
+
+/* welcome */
+.welcome{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:70px 24px 40px;text-align:center}
+.welcome h2{font-size:22px;font-weight:800;color:var(--ink-soft)}
+.welcome img.logo{width:230px;margin:10px auto 6px;display:block}
+.welcome .tag{font-weight:700;color:var(--ink-soft)}
+.welcome .art{width:250px;height:250px;margin:18px auto;border-radius:50%;overflow:hidden;box-shadow:var(--shadow)}
+.welcome .art img{width:100%;height:100%;object-fit:cover}
+
+/* search + filters */
+.search{display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;padding:12px 16px;box-shadow:var(--shadow);margin-bottom:12px}
+.search input{border:0;outline:0;flex:1;background:transparent;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;padding:8px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:13px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* event cards */
+.ev{display:block;width:100%;text-align:start;border-radius:var(--r-lg);padding:16px;margin-bottom:12px;box-shadow:var(--shadow);transition:transform .15s}
+.ev:active{transform:scale(.98)}
+.ev-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ev h3{font-size:18px;font-weight:900;line-height:1.2}
+.price{background:rgba(255,255,255,.75);border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px;white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13.5px;font-weight:700;color:rgba(43,35,64,.8)}
+.spots{margin-top:10px;height:7px;border-radius:9px;background:rgba(255,255,255,.6);overflow:hidden}
+.spots i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.spots-label{font-size:12.5px;font-weight:800;margin-top:5px;color:rgba(43,35,64,.75)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.8);font-size:12px;font-weight:900}
+
+.empty{text-align:center;padding:40px 10px;color:var(--ink-soft)}
+.empty b{display:block;font-size:40px;margin-bottom:6px}
+.empty h4{color:var(--ink);font-size:18px;font-weight:900;margin-bottom:4px}
+
+/* event page */
+.back{position:absolute;top:52px;left:16px;z-index:5;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);font-size:20px;font-weight:900}
+.hero{border-radius:var(--r-lg);padding:56px 18px 18px;margin:-4px 0 14px}
+.hero h2{font-size:26px;font-weight:900;line-height:1.15}
+.host{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--pink),var(--orange));flex-shrink:0}
+.host small{display:block;color:var(--ink-soft);font-weight:700;font-size:12px}
+.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{background:#fff;border-radius:var(--r-md);padding:10px 12px;border:1px solid var(--line)}
+.row small{display:block;font-size:11.5px;font-weight:800;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+.row b{font-weight:900}
+.people{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.people span{background:var(--yellow);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px}
+
+/* forms */
+label.f{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}
+.input{width:100%;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:12px 14px;background:#fff;outline:0;font-weight:600}
+.input:focus{border-color:var(--pink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.switch{display:flex;align-items:center;justify-content:space-between;margin-top:14px;font-weight:800}
+.switch input{width:46px;height:26px;accent-color:var(--teal-dark)}
+.err-msg{color:var(--danger);font-weight:800;font-size:13px;margin-top:10px;min-height:1em}
+
+/* profile */
+.prof{text-align:center}
+.prof .avatar{width:84px;height:84px;font-size:30px;margin:0 auto 10px}
+.prof h2{font-size:22px;font-weight:900}
+.stats{display:flex;gap:10px;margin:14px 0}
+.stats div{flex:1;background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:10px}
+.stats b{display:block;font-size:22px;font-weight:900}
+.stats small{color:var(--ink-soft);font-weight:800;font-size:12px}
+
+/* tab bar */
+.tabs{position:absolute;left:12px;right:12px;bottom:14px;height:70px;background:#fff;border-radius:28px;box-shadow:0 10px 28px rgba(91,63,140,.22);display:flex;z-index:10}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:800;color:var(--ink-soft)}
+.tab svg{width:25px;height:25px}
+.tab.on{color:var(--accent)}
+
+/* toast */
+.toast{position:absolute;left:18px;right:18px;top:52px;z-index:30;background:var(--ink);color:#fff;border-radius:18px;padding:13px 16px;font-weight:800;box-shadow:var(--shadow);opacity:0;visibility:hidden;transform:translateY(-14px);transition:opacity .25s,transform .25s,visibility .25s}
+.toast.show{opacity:1;visibility:visible;transform:none}
+.toast.bad{background:var(--danger)}
+
+.demo-ribbon{position:absolute;top:14px;right:18px;z-index:21;font-size:10px;font-weight:900;letter-spacing:.08em;background:var(--teal-dark);color:#fff;border-radius:999px;padding:3px 8px}
+
+@media (max-width:1100px){ .log{display:none} }
+@media (max-width:820px){
+  .page{flex-direction:column;padding:0;gap:0}
+  .side{padding:22px 16px;max-width:none}
+  .phone{width:100%;height:100svh;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .notch{display:none}
+  .demo-ribbon{top:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <aside class="side">
+    <h1><span>eatNmeet</span><br>live demo</h1>
+    <p>A social dining app: host a meal at your place or join someone else's table. Pick a food type, kosher or not, price and number of seats, and meet new people over dinner.</p>
+    <div class="tags"><span>React Native</span><span>Expo</span><span>TypeScript</span><span>Node.js</span><span>Express</span><span>MongoDB</span></div>
+    <p style="font-size:14px">This page runs the app's real screens and API rules in the browser, with sample data, so you can try it without installing anything. Every action shows the request the app would send to the server.</p>
+    <div class="side-links">
+      <a href="https://github.com/yaelhazam/eatnmeet" target="_blank" rel="noopener">View code on GitHub ↗</a>
+      <button type="button" id="resetBtn">Reset demo</button>
+    </div>
+  </aside>
+
+  <div class="phone">
+    <div class="screen" id="screen">
+      <div class="notch"></div>
+      <div class="demo-ribbon">DEMO</div>
+      <div class="toast" id="toast"></div>
+      <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div>
+  </div>
+
+  <section class="log" aria-label="API requests">
+    <h2>API requests</h2>
+    <p class="hint">What the app sends to the server, and what comes back. Try joining a full event or joining twice.</p>
+    <div class="log-list" id="log"><p class="log-empty">Nothing yet. Start using the app →</p></div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     In-browser mock of server-v2: same routes, same rules.
+     ========================================================= */
+  var STORE_KEY = 'eatnmeet-demo-v1';
+  var DAY = 864e5;
+
+  function id() { return Math.random().toString(16).slice(2, 10) + Date.now().toString(16).slice(-6); }
+  function at(daysAhead, h, m) { var d = new Date(); d.setDate(d.getDate() + daysAhead); d.setHours(h, m, 0, 0); return d.toISOString(); }
+
+  function seed() {
+    var users = [
+      { _id: 'u_demo', user_firstName: 'Yael', user_lastName: 'H.', user_email: 'demo@eatnmeet.app', user_kosher: 'false', user_allergies: 'none', user_about: 'Loves trying new kitchens.' },
+      { _id: 'u_dana', user_firstName: 'Dana', user_lastName: 'Levi', user_phoneNumber: '050-0000000' },
+      { _id: 'u_omer', user_firstName: 'Omer', user_lastName: 'Cohen' },
+      { _id: 'u_noa', user_firstName: 'Noa', user_lastName: 'Ben-David' },
+      { _id: 'u_amit', user_firstName: 'Amit', user_lastName: 'Mizrahi' },
+      { _id: 'u_lior', user_firstName: 'Lior', user_lastName: 'Katz' }
+    ];
+    function ev(o) {
+      return Object.assign({ _id: id(), event_kosher: 'false', event_price: 0, event_Participants: [], event_description: '' }, o);
+    }
+    var events = [
+      ev({ event_name: 'Sushi night at Dana\'s', event_userId: 'u_dana', event_hostFName: 'Dana', event_hostLName: 'Levi', event_date: at(1, 20, 0), event_time: '20:00', event_foodType: 'Japanese', event_price: 45, maxParticipants: 6, event_location: { city: 'Tel Aviv', street_Name: 'Dizengoff', street_Num: '120' }, event_Participants: ['u_omer', 'u_noa'], event_description: 'We roll our own maki together. All ingredients provided, bring good vibes.' }),
+      ev({ event_name: 'Shabbat dinner for newcomers', event_userId: 'u_noa', event_hostFName: 'Noa', event_hostLName: 'Ben-David', event_date: at(3, 19, 30), event_time: '19:30', event_foodType: 'Israeli', event_kosher: 'true', event_price: 0, maxParticipants: 10, event_location: { city: 'Jerusalem', street_Name: 'Emek Refaim', street_Num: '14' }, event_Participants: ['u_amit', 'u_lior', 'u_omer'], event_description: 'Moved to the city recently? Come meet people over a homemade Friday-night meal.' }),
+      ev({ event_name: 'Ethiopian coffee & injera', event_userId: 'u_amit', event_hostFName: 'Amit', event_hostLName: 'Mizrahi', event_date: at(2, 18, 0), event_time: '18:00', event_foodType: 'Ethiopian', event_price: 30, maxParticipants: 4, event_location: { city: 'Haifa', street_Name: 'Herzl', street_Num: '7' }, event_Participants: ['u_dana', 'u_noa', 'u_lior', 'u_omer'], event_description: 'A full traditional coffee ceremony after dinner.' }),
+      ev({ event_name: 'Vegan taco Tuesday', event_userId: 'u_lior', event_hostFName: 'Lior', event_hostLName: 'Katz', event_date: at(5, 20, 30), event_time: '20:30', event_foodType: 'Mexican', event_price: 35, maxParticipants: 8, event_location: { city: 'Tel Aviv', street_Name: 'Florentin', street_Num: '22' }, event_Participants: ['u_dana'], event_description: 'Fully plant-based. Homemade tortillas and three salsas.' }),
+      ev({ event_name: 'Pasta from scratch', event_userId: 'u_omer', event_hostFName: 'Omer', event_hostLName: 'Cohen', event_date: at(8, 19, 0), event_time: '19:00', event_foodType: 'Italian', event_kosher: 'true', event_price: 50, maxParticipants: 5, event_location: { city: 'Ramat Gan', street_Name: 'Bialik', street_Num: '40' }, event_Participants: [], event_description: 'Fresh tagliatelle and a classic ragù. Dairy-free option available.', event_warning: 'Contains gluten and eggs' }),
+      ev({ event_name: 'Board games & party snacks', event_userId: 'u_noa', event_hostFName: 'Noa', event_hostLName: 'Ben-David', event_date: at(10, 21, 0), event_time: '21:00', event_foodType: 'party snacks', event_price: 0, maxParticipants: 12, event_location: { city: 'Tel Aviv', street_Name: 'Ibn Gabirol', street_Num: '88' }, event_Participants: ['u_amit', 'u_lior'], event_description: 'Catan, Codenames and way too many snacks.' })
+    ];
+    return { users: users, events: events };
+  }
+
+  var db;
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) { db = JSON.parse(raw); return; } } catch (e) {}
+    db = seed();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (e) {} }
+  load();
+
+  function findEvent(eid) { for (var i = 0; i < db.events.length; i++) if (db.events[i]._id === eid) return db.events[i]; return null; }
+  function findUser(uid) { for (var i = 0; i < db.users.length; i++) if (db.users[i]._id === uid) return db.users[i]; return null; }
+  function sorted(list) { return list.slice().sort(function (a, b) { return new Date(a.event_date) - new Date(b.event_date); }); }
+
+  // Same routes as server-v2. Returns {status, body}.
+  function route(method, path, body) {
+    var m;
+    if (method === 'GET' && path === '/api/Events/GetAllEvents') return { status: 200, body: { success: true, events: sorted(db.events) } };
+    if (method === 'GET' && (m = path.match(/^\/api\/Events\/RegisteredEvents\/(.+)$/))) {
+      return { status: 200, body: sorted(db.events.filter(function (e) { return e.event_Participants.indexOf(m[1]) >= 0; })) };
+    }
+    if (method === 'GET' && (m = path.match(/^\/api\/Users\/(.+)$/))) {
+      var u = findUser(m[1]); return u ? { status: 200, body: { success: true, user: u } } : { status: 404, body: { success: false, message: 'User not found' } };
+    }
+    if (method === 'POST' && path === '/api/Events/SearchEvent') {
+      return { status: 200, body: { success: true, events: sorted(db.events.filter(function (e) { return !body.event_userId || e.event_userId === body.event_userId; })) } };
+    }
+    if (method === 'POST' && path === '/api/Events/AddEvent') {
+      var missing = ['event_name', 'event_date', 'event_time', 'event_foodType', 'maxParticipants'].filter(function (f) { return !body[f]; });
+      if (!body.event_location || !body.event_location.city) missing.push('event_location.city');
+      if (missing.length) return { status: 422, body: { success: false, message: 'Validation failed', fields: missing } };
+      if (new Date(body.event_date) < new Date()) return { status: 422, body: { success: false, message: 'Event date must be in the future' } };
+      var ne = Object.assign({}, body, { _id: id(), event_Participants: [], maxParticipants: Number(body.maxParticipants), event_price: Number(body.event_price || 0) });
+      db.events.push(ne); save();
+      return { status: 201, body: { success: true, message: 'Event created', insertedId: ne._id } };
+    }
+    if (method === 'PUT' && (m = path.match(/^\/api\/Events\/AddParticipantToEvent\/(.+)$/))) {
+      var ev = findEvent(m[1]), uid = body._id;
+      if (!ev) return { status: 404, body: { success: false, message: 'Event not found' } };
+      if (ev.event_Participants.indexOf(uid) >= 0) return { status: 409, body: { success: false, message: 'You are already registered to this event' } };
+      if (new Date(ev.event_date) < new Date()) return { status: 409, body: { success: false, message: 'This event already took place' } };
+      if (ev.event_Participants.length >= ev.maxParticipants) return { status: 409, body: { success: false, message: 'This event is full' } };
+      ev.event_Participants.push(uid); save();
+      return { status: 200, body: { success: true, message: 'Joined the event. Enjoy your meal!' } };
+    }
+    if (method === 'PUT' && (m = path.match(/^\/api\/Events\/RemoveParticipantFromEvent\/(.+)$/))) {
+      var ev2 = findEvent(m[1]);
+      if (!ev2) return { status: 404, body: { success: false, message: 'Event not found' } };
+      var i = ev2.event_Participants.indexOf(body._id);
+      if (i < 0) return { status: 409, body: { success: false, message: 'User is not registered to this event' } };
+      ev2.event_Participants.splice(i, 1); save();
+      return { status: 200, body: { success: true, message: 'Removed from event' } };
+    }
+    return { status: 404, body: { success: false, message: 'Route not found' } };
+  }
+
+  var logEl = document.getElementById('log');
+  function api(method, path, body) {
+    var res = route(method, path, body || {});
+    var short = {};
+    Object.keys(res.body || {}).forEach(function (k) {
+      var v = res.body[k]; short[k] = Array.isArray(v) ? '[' + v.length + ' items]' : (v && typeof v === 'object' ? '{…}' : v);
+    });
+    if (Array.isArray(res.body)) short = '[' + res.body.length + ' items]';
+    var empty = logEl.querySelector('.log-empty'); if (empty) empty.remove();
+    var item = document.createElement('div');
+    item.className = 'log-item';
+    item.innerHTML = '<span class="m ' + method + '">' + method + '</span>' + esc(path) +
+      (body && Object.keys(body).length ? '<div class="body">body: ' + esc(JSON.stringify(trimBody(body))) + '</div>' : '') +
+      '<div><span class="st ' + (res.status < 400 ? 'ok' : 'err') + '">' + res.status + '</span> <span class="body">' + esc(JSON.stringify(short)) + '</span></div>';
+    logEl.prepend(item);
+    return res;
+  }
+  function trimBody(b) { var o = {}; Object.keys(b).slice(0, 5).forEach(function (k) { o[k] = typeof b[k] === 'object' ? '{…}' : b[k]; }); return o; }
+
+  /* =========================================================
+     UI
+     ========================================================= */
+  var appEl = document.getElementById('app');
+  var toastEl = document.getElementById('toast');
+  var tints = ['var(--orange)', 'var(--light-pink)', 'var(--teal)', 'var(--pink)', 'var(--yellow)', 'var(--peri)'];
+  var me = null;
+  var state = { tab: 'events', q: '', city: '', kosher: false, eventId: null };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmtDate(iso) { return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); }
+  function initials(f, l) { return ((f || '?')[0] + (l || '')[0] || '').toUpperCase(); }
+  function tintFor(e) { var h = 0; for (var i = 0; i < e._id.length; i++) h = (h * 31 + e._id.charCodeAt(i)) >>> 0; return tints[h % tints.length]; }
+  var toastTimer;
+  function toast(msg, bad) {
+    toastEl.textContent = msg; toastEl.className = 'toast show' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.className = 'toast' + (bad ? ' bad' : ''); }, 2600);
+  }
+
+  var icons = {
+    events: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    host: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'
+  };
+
+  function render() {
+    if (!me) return renderWelcome();
+    if (state.eventId) return renderEvent();
+    var html = '<div class="view" id="view">';
+    if (state.tab === 'events') html += eventsView();
+    if (state.tab === 'host') html += hostView();
+    if (state.tab === 'calendar') html += calendarView();
+    if (state.tab === 'profile') html += profileView();
+    html += '</div><nav class="tabs" aria-label="Main">';
+    [['events', 'Events'], ['host', 'Host'], ['calendar', 'Calendar'], ['profile', 'Profile']].forEach(function (t) {
+      html += '<button class="tab' + (state.tab === t[0] ? ' on' : '') + '" data-tab="' + t[0] + '">' + icons[t[0]] + t[1] + '</button>';
+    });
+    appEl.innerHTML = html + '</nav>';
+    var q = document.getElementById('q');
+    if (q && state.focusSearch) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  }
+
+  function renderWelcome() {
+    appEl.innerHTML =
+      '<div class="welcome"><div><h2>Welcome to</h2><img class="logo" src="logo.png" alt="eatNmeet">' +
+      '<p class="tag">Good food. Great company. 🍽️</p></div>' +
+      '<div class="art"><img src="food1.jpg" alt=""></div>' +
+      '<div><button class="btn" data-act="login">Try the demo</button>' +
+      '<p style="margin-top:12px;font-size:13px;color:var(--ink-soft);font-weight:700">Signs you in as a sample user. Nothing is sent anywhere.</p></div></div>';
+  }
+
+  function eventCard(e) {
+    var taken = e.event_Participants.length, pct = Math.min(100, Math.round(taken / e.maxParticipants * 100));
+    var left = e.maxParticipants - taken;
+    return '<button class="ev" data-open="' + e._id + '" style="background:' + tintFor(e) + '">' +
+      '<div class="ev-top"><h3>' + esc(e.event_name) + '</h3><span class="price">' + (Number(e.event_price) > 0 ? '₪' + e.event_price : 'Free') + '</span></div>' +
+      '<div class="meta"><span>📅 ' + fmtDate(e.event_date) + ' · ' + esc(e.event_time) + '</span><span>📍 ' + esc(e.event_location.city) + '</span><span>🍴 ' + esc(e.event_foodType) + '</span>' +
+      (String(e.event_kosher) === 'true' ? '<span class="badge">Kosher</span>' : '') + '</div>' +
+      '<div class="spots"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="spots-label">' + (left > 0 ? left + ' of ' + e.maxParticipants + ' seats left' : 'Full') + '</div></button>';
+  }
+
+  function eventsView() {
+    var all = api('GET', '/api/Events/GetAllEvents').body.events.filter(function (e) { return new Date(e.event_date) > new Date(); });
+    var cities = Array.from(new Set(all.map(function (e) { return e.event_location.city; }))).sort();
+    var q = state.q.trim().toLowerCase();
+    var list = all.filter(function (e) {
+      if (state.city && e.event_location.city !== state.city) return false;
+      if (state.kosher && String(e.event_kosher) !== 'true') return false;
+      if (q && (e.event_name + ' ' + e.event_foodType + ' ' + e.event_description).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var h = '<h1 class="title">Where to eat<br>&amp; meet next? 🍝</h1><p class="sub">Hi ' + esc(me.user_firstName) + ', ' + all.length + ' meals coming up</p>' +
+      '<label class="search">' + icons.events.replace('<svg', '<svg width="20" height="20"') + '<input id="q" placeholder="Search sushi, Shabbat, tacos…" value="' + esc(state.q) + '" aria-label="Search events"></label>' +
+      '<div class="chips"><button class="chip' + (!state.city ? ' on' : '') + '" data-city="">All cities</button>';
+    cities.forEach(function (c) { h += '<button class="chip' + (state.city === c ? ' on' : '') + '" data-city="' + esc(c) + '">' + esc(c) + '</button>'; });
+    h += '<button class="chip' + (state.kosher ? ' on' : '') + '" data-kosher>✡ Kosher only</button></div>';
+    if (!list.length) h += '<div class="empty"><b>🔍</b><h4>No events match</h4>Try removing a filter or searching for something else.</div>';
+    list.forEach(function (e) { h += eventCard(e); });
+    return h;
+  }
+
+  function renderEvent() {
+    var e = findEvent(state.eventId);
+    if (!e) { state.eventId = null; return render(); }
+    var host = api('GET', '/api/Users/' + e.event_userId).body.user || {};
+    var taken = e.event_Participants.length, left = e.maxParticipants - taken;
+    var isIn = e.event_Participants.indexOf(me._id) >= 0, isHost = e.event_userId === me._id;
+    var cta = isHost ? '<button class="btn secondary" disabled>You\'re hosting this one</button>'
+      : isIn ? '<button class="btn" disabled>You\'re in ✓</button><button class="btn" data-act="join" style="background:var(--ink);box-shadow:none">Try joining again</button><p style="font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-top:8px;text-align:center">Shows how the server blocks a double sign-up (409).</p>'
+      : left <= 0 ? '<button class="btn" data-act="join" style="background:var(--ink);box-shadow:none">Event is full. Try anyway</button><p style="font-size:12.5px;color:var(--ink-soft);font-weight:700;margin-top:8px;text-align:center">Shows how the server refuses an extra seat (409).</p>'
+      : '<button class="btn" data-act="join">Join this meal · ' + left + ' seats left</button>';
+    var people = e.event_Participants.map(function (pid) { var u = findUser(pid) || {}; return '<span>' + esc(u.user_firstName || 'Guest') + '</span>'; }).join('');
+    var loc = e.event_location;
+    appEl.innerHTML = '<button class="back" data-act="back" aria-label="Back">←</button><div class="view" style="padding-top:44px">' +
+      '<div class="hero" style="background:' + tintFor(e) + '"><span class="badge">' + esc(e.event_foodType) + '</span><h2 style="margin-top:8px">' + esc(e.event_name) + '</h2></div>' +
+      '<div class="card host"><div class="avatar">' + initials(host.user_firstName, host.user_lastName) + '</div><div><small>Hosted by</small><b>' + esc((host.user_firstName || '') + ' ' + (host.user_lastName || '')) + '</b></div></div>' +
+      '<div class="rows" style="margin-bottom:14px">' +
+      '<div class="row"><small>When</small><b>' + fmtDate(e.event_date) + ', ' + esc(e.event_time) + '</b></div>' +
+      '<div class="row"><small>Price</small><b>' + (Number(e.event_price) > 0 ? '₪' + e.event_price : 'Free') + '</b></div>' +
+      '<div class="row"><small>Where</small><b>' + esc(loc.street_Name + ' ' + (loc.street_Num || '')) + ', ' + esc(loc.city) + '</b></div>' +
+      '<div class="row"><small>Kosher</small><b>' + (String(e.event_kosher) === 'true' ? 'Yes' : 'No') + '</b></div></div>' +
+      (e.event_description ? '<div class="card"><b>About the event</b><p style="margin-top:6px;color:var(--ink-soft);font-weight:600;line-height:1.5">' + esc(e.event_description) + '</p>' + (e.event_warning ? '<p style="margin-top:8px;font-weight:800;color:var(--danger)">⚠ ' + esc(e.event_warning) + '</p>' : '') + '</div>' : '') +
+      '<div class="card"><b>Who\'s coming · ' + taken + '/' + e.maxParticipants + '</b><div class="people">' + (people || '<span style="background:none;color:var(--ink-soft)">No one yet. Be the first!</span>') + '</div></div>' +
+      cta + '</div>';
+  }
+
+  function hostView() {
+    var tomorrow = new Date(Date.now() + DAY).toISOString().slice(0, 10);
+    var foods = ['Italian', 'Japanese', 'Israeli', 'Mexican', 'Ethiopian', 'Indian', 'Greek', 'party snacks'];
+    return '<h1 class="title">Host an event 👩‍🍳</h1><p class="sub">Invite people to your table</p><form class="card" id="hostForm" novalidate>' +
+      '<label class="f" for="h_name">Event name</label><input class="input" id="h_name" maxlength="50" placeholder="e.g. Sushi night at Dana\'s">' +
+      '<div class="two"><div><label class="f" for="h_date">Date</label><input class="input" type="date" id="h_date" min="' + tomorrow + '" value="' + tomorrow + '"></div>' +
+      '<div><label class="f" for="h_time">Time</label><input class="input" type="time" id="h_time" value="20:00"></div></div>' +
+      '<label class="f" for="h_food">Food type</label><select class="input" id="h_food">' + foods.map(function (f) { return '<option>' + f + '</option>'; }).join('') + '</select>' +
+      '<div class="two"><div><label class="f" for="h_city">City</label><input class="input" id="h_city" placeholder="Tel Aviv"></div>' +
+      '<div><label class="f" for="h_street">Street</label><input class="input" id="h_street" placeholder="Bialik 12"></div></div>' +
+      '<div class="two"><div><label class="f" for="h_max">Seats</label><input class="input" type="number" id="h_max" min="1" max="999" value="6"></div>' +
+      '<div><label class="f" for="h_price">Price (₪)</label><input class="input" type="number" id="h_price" min="0" max="999" value="0"></div></div>' +
+      '<label class="f" for="h_desc">About</label><textarea class="input" id="h_desc" rows="3" placeholder="What are we cooking?"></textarea>' +
+      '<label class="switch">Kosher <input type="checkbox" id="h_kosher"></label>' +
+      '<p class="err-msg" id="h_err" role="alert"></p><button class="btn" type="submit">Create event</button></form>';
+  }
+
+  function calendarView() {
+    var list = api('GET', '/api/Events/RegisteredEvents/' + me._id).body;
+    var h = '<h1 class="title">My events 🗓️</h1><p class="sub">' + (list.length ? 'You have ' + list.length + ' coming up' : 'Your upcoming meals show up here') + '</p>';
+    if (!list.length) h += '<div class="empty"><b>🍽️</b><h4>Nothing on your calendar</h4>Join a meal from the Events tab.</div>';
+    list.forEach(function (e) {
+      h += eventCard(e) + '<button class="btn danger" style="margin:-4px 0 18px" data-leave="' + e._id + '">Not coming? Cancel my seat</button>';
+    });
+    return h;
+  }
+
+  function profileView() {
+    var hosting = api('POST', '/api/Events/SearchEvent', { event_userId: me._id }).body.events;
+    var joined = db.events.filter(function (e) { return e.event_Participants.indexOf(me._id) >= 0; });
+    var h = '<div class="card prof"><div class="avatar">' + initials(me.user_firstName, me.user_lastName) + '</div><h2>' + esc(me.user_firstName + ' ' + me.user_lastName) + '</h2>' +
+      '<p style="color:var(--ink-soft);font-weight:700">' + esc(me.user_email) + '</p>' +
+      '<div class="stats"><div><b>' + joined.length + '</b><small>Joined</small></div><div><b>' + hosting.length + '</b><small>Hosting</small></div></div>' +
+      '<p style="font-weight:700;color:var(--ink-soft)">' + esc(me.user_about || '') + '</p></div>';
+    if (hosting.length) { h += '<p class="sub" style="margin:4px 0 10px">Meals I\'m hosting</p>'; hosting.forEach(function (e) { h += eventCard(e); }); }
+    return h + '<button class="btn danger" data-act="logout">Log out</button>';
+  }
+
+  /* ---------- events ---------- */
+  appEl.addEventListener('click', function (ev) {
+    var t = ev.target.closest('button'); if (!t) return;
+    if (t.dataset.tab) { state.tab = t.dataset.tab; state.focusSearch = false; render(); document.getElementById('view').scrollTop = 0; return; }
+    if (t.dataset.open) { state.eventId = t.dataset.open; render(); return; }
+    if (t.dataset.city !== undefined) { state.city = t.dataset.city; state.focusSearch = false; render(); return; }
+    if (t.hasAttribute('data-kosher')) { state.kosher = !state.kosher; state.focusSearch = false; render(); return; }
+    if (t.dataset.leave) {
+      var r = api('PUT', '/api/Events/RemoveParticipantFromEvent/' + t.dataset.leave, { _id: me._id });
+      toast(r.body.success ? 'Your seat was cancelled' : r.body.message, !r.body.success); render(); return;
+    }
+    var act = t.dataset.act;
+    if (act === 'login') { me = findUser('u_demo'); state.tab = 'events'; toast('Signed in as ' + me.user_firstName + ' 👋'); render(); }
+    if (act === 'logout') { me = null; state.eventId = null; render(); }
+    if (act === 'back') { state.eventId = null; render(); }
+    if (act === 'join') {
+      var res = api('PUT', '/api/Events/AddParticipantToEvent/' + state.eventId, { _id: me._id });
+      if (res.body.success) { toast("You're in! 🎉 See you there."); state.eventId = null; state.tab = 'calendar'; render(); }
+      else { toast(res.status + ' · ' + res.body.message, true); render(); }
+    }
+  });
+
+  appEl.addEventListener('input', function (ev) {
+    if (ev.target.id === 'q') { state.q = ev.target.value; state.focusSearch = true; render(); }
+  });
+
+  appEl.addEventListener('submit', function (ev) {
+    if (ev.target.id !== 'hostForm') return;
+    ev.preventDefault();
+    function v(idv) { return document.getElementById(idv).value.trim(); }
+    var date = v('h_date'), time = v('h_time');
+    var when = date && time ? new Date(date + 'T' + time) : null;
+    var street = v('h_street'), m = street.match(/^(.*?)\s*(\d+)?$/);
+    var payload = {
+      event_name: v('h_name'), event_description: v('h_desc'), event_foodType: v('h_food'),
+      event_date: when ? when.toISOString() : '', event_time: time,
+      event_kosher: document.getElementById('h_kosher').checked ? 'true' : 'false',
+      event_price: v('h_price'), maxParticipants: v('h_max'),
+      event_userId: me._id, event_hostFName: me.user_firstName, event_hostLName: me.user_lastName,
+      event_location: { city: v('h_city'), street_Name: m ? m[1] : street, street_Num: m && m[2] ? m[2] : '' }
+    };
+    var res = api('POST', '/api/Events/AddEvent', payload);
+    if (res.status === 201) { toast('Event created 🎉'); state.tab = 'profile'; render(); }
+    else {
+      var msg = res.body.fields ? 'Missing: ' + res.body.fields.join(', ').replace(/event_|location\./g, '').replace(/_/g, ' ') : res.body.message;
+      document.getElementById('h_err').textContent = res.status + ' · ' + msg;
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    db = seed(); me = null; state = { tab: 'events', q: '', city: '', kosher: false, eventId: null };
+    logEl.innerHTML = '<p class="log-empty">Nothing yet. Start using the app →</p>';
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
