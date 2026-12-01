@@ -1,0 +1,23 @@
+{
+  "_about": "Sample data shared by the eatNmeet website and the app demo. Dates are relative: inDays from today, at the given time.",
+  "users": [
+    { "_id": "u_demo", "user_firstName": "Yael", "user_lastName": "H.", "user_email": "demo@eatnmeet.app", "user_kosher": "false", "user_allergies": "none", "user_about": "Loves trying new kitchens." },
+    { "_id": "u_dana", "user_firstName": "Dana", "user_lastName": "Levi" },
+    { "_id": "u_omer", "user_firstName": "Omer", "user_lastName": "Cohen" },
+    { "_id": "u_noa", "user_firstName": "Noa", "user_lastName": "Ben-David" },
+    { "_id": "u_amit", "user_firstName": "Amit", "user_lastName": "Mizrahi" },
+    { "_id": "u_lior", "user_firstName": "Lior", "user_lastName": "Katz" },
+    { "_id": "u_maya", "user_firstName": "Maya", "user_lastName": "Shapiro" },
+    { "_id": "u_tom", "user_firstName": "Tom", "user_lastName": "Avraham" }
+  ],
+  "events": [
+    { "_id": "e_sushi", "event_name": "Sushi night at Dana's", "event_userId": "u_dana", "inDays": 1, "event_time": "20:00", "event_foodType": "Japanese", "event_kosher": "false", "event_price": 45, "maxParticipants": 6, "event_location": { "city": "Tel Aviv", "street_Name": "Dizengoff", "street_Num": "120" }, "event_Participants": ["u_omer", "u_noa"], "event_description": "We roll our own maki together. All ingredients provided, bring good vibes." },
+    { "_id": "e_ethiopian", "event_name": "Ethiopian coffee & injera", "event_userId": "u_amit", "inDays": 2, "event_time": "18:00", "event_foodType": "Ethiopian", "event_kosher": "false", "event_price": 30, "maxParticipants": 4, "event_location": { "city": "Haifa", "street_Name": "Herzl", "street_Num": "7" }, "event_Participants": ["u_dana", "u_noa", "u_lior", "u_omer"], "event_description": "A full traditional coffee ceremony after dinner." },
+    { "_id": "e_shabbat", "event_name": "Shabbat dinner for newcomers", "event_userId": "u_noa", "inDays": 3, "event_time": "19:30", "event_foodType": "Israeli", "event_kosher": "true", "event_price": 0, "maxParticipants": 10, "event_location": { "city": "Jerusalem", "street_Name": "Emek Refaim", "street_Num": "14" }, "event_Participants": ["u_amit", "u_lior", "u_omer"], "event_description": "Moved to the city recently? Come meet people over a homemade Friday-night meal." },
+    { "_id": "e_tacos", "event_name": "Vegan taco Tuesday", "event_userId": "u_lior", "inDays": 5, "event_time": "20:30", "event_foodType": "Mexican", "event_kosher": "false", "event_price": 35, "maxParticipants": 8, "event_location": { "city": "Tel Aviv", "street_Name": "Florentin", "street_Num": "22" }, "event_Participants": ["u_dana", "u_maya"], "event_description": "Fully plant-based. Homemade tortillas and three salsas." },
+    { "_id": "e_curry", "event_name": "Sunday curry club", "event_userId": "u_maya", "inDays": 6, "event_time": "19:00", "event_foodType": "Indian", "event_kosher": "false", "event_price": 40, "maxParticipants": 6, "event_location": { "city": "Ramat Gan", "street_Name": "Jabotinsky", "street_Num": "31" }, "event_Participants": ["u_tom"], "event_description": "Three curries, fresh naan, and a spice level for everyone.", "event_warning": "Contains nuts" },
+    { "_id": "e_pasta", "event_name": "Pasta from scratch", "event_userId": "u_omer", "inDays": 8, "event_time": "19:00", "event_foodType": "Italian", "event_kosher": "true", "event_price": 50, "maxParticipants": 5, "event_location": { "city": "Ramat Gan", "street_Name": "Bialik", "street_Num": "40" }, "event_Participants": [], "event_description": "Fresh tagliatelle and a classic ragù. Dairy-free option available.", "event_warning": "Contains gluten and eggs" },
+    { "_id": "e_mezze", "event_name": "Greek mezze on the roof", "event_userId": "u_tom", "inDays": 9, "event_time": "18:30", "event_foodType": "Greek", "event_kosher": "false", "event_price": 25, "maxParticipants": 10, "event_location": { "city": "Tel Aviv", "street_Name": "Allenby", "street_Num": "60" }, "event_Participants": ["u_maya", "u_amit", "u_noa", "u_dana", "u_lior"], "event_description": "Sunset, tzatziki, grilled halloumi. Bring a drink to share." },
+    { "_id": "e_games", "event_name": "Board games & party snacks", "event_userId": "u_noa", "inDays": 10, "event_time": "21:00", "event_foodType": "party snacks", "event_kosher": "false", "event_price": 0, "maxParticipants": 12, "event_location": { "city": "Tel Aviv", "street_Name": "Ibn Gabirol", "street_Num": "88" }, "event_Participants": ["u_amit", "u_lior"], "event_description": "Catan, Codenames and way too many snacks." }
+  ]
+}
